@@ -1,0 +1,1552 @@
+{
+  "schema_version": 1,
+  "algorithm": "gk-kg-2024",
+  "paper": "Gribelyuk, Sawettamalya, Wu, Yu. Simple \u0026 Optimal Quantile Sketch: Combining Greenwald-Khanna with Khanna-Greenwald. PODS 2024.",
+  "doi": "10.1145/3651610",
+  "baseline": "exact-sort (append all samples, sort.Float64s, nearest rank)",
+  "run_id": "20261211T142703Z",
+  "started_utc": "2026-12-11T14:27:03.0075303Z",
+  "go_version": "go1.27.4",
+  "machine": {
+    "goos": "windows",
+    "goarch": "amd64",
+    "num_cpu": 16,
+    "cpu_model": "unknown"
+  },
+  "commit": "uncommitted (no git revision supplied)",
+  "memory_method": "sketch_bytes_estimated = retained × 48 B + 64 B; exact_bytes = 8 B × n; *_go_alloc_* = runtime.MemStats TotalAlloc/Mallocs delta during insertion (includes slice growth garbage)",
+  "notes": "Sorted-slice implementation with a linear scan for the minimum-τ pair: O(k) per insert, not the paper's O(log(1/ε)+log log(εn)) tree/heap structure. Rank error is not value error.",
+  "parameters": {
+    "epsilon": 0.005,
+    "seed": 20261128,
+    "sizes": [
+      10000,
+      100000,
+      1000000
+    ],
+    "quantiles_checked": "p = 0.01..0.99 step 0.01, and 0.999; at 5 prefixes and at the end",
+    "rank_convention": "nearest rank ceil(p·n); tie error = distance from target rank to the value's rank interval",
+    "workloads": [
+      "uniform",
+      "sorted",
+      "reverse_sorted",
+      "duplicate_heavy",
+      "skewed_pareto",
+      "longtail_latency"
+    ]
+  },
+  "results": [
+    {
+      "workload": "uniform",
+      "n": 10000,
+      "retained_elements": 215,
+      "theory_leading_term": 2257.5424759098896,
+      "sketch_bytes_estimated": 10384,
+      "exact_bytes": 80000,
+      "sketch_go_alloc_bytes": 2035704,
+      "sketch_go_allocs": 1043,
+      "exact_go_alloc_bytes": 357632,
+      "sketch_insert_ns_per_item": 723.25,
+      "exact_append_ns_per_item": 0,
+      "exact_sort_ms": 0.526,
+      "sketch_query_us": 5.219,
+      "sketch_inserts_per_second": 1382647.77048047,
+      "max_normalized_rank_error": 0.0036,
+      "mean_normalized_rank_error": 0.001548,
+      "merges": 9785,
+      "headline": [
+        {
+          "p": 0.5,
+          "exact_value": 492.35495017599715,
+          "sketch_value": 492.9156956142311,
+          "rank_error": 5,
+          "normalized_rank_error": 0.0005,
+          "certified_rank_bound": 7,
+          "relative_value_error": 0.0011389048450381031
+        },
+        {
+          "p": 0.95,
+          "exact_value": 946.8930728137595,
+          "sketch_value": 948.1913058311126,
+          "rank_error": 15,
+          "normalized_rank_error": 0.0015,
+          "certified_rank_bound": 15,
+          "relative_value_error": 0.0013710450045803337
+        },
+        {
+          "p": 0.99,
+          "exact_value": 990.3248878634771,
+          "sketch_value": 988.4866074658289,
+          "rank_error": 20,
+          "normalized_rank_error": 0.002,
+          "certified_rank_bound": 23,
+          "relative_value_error": 0.0018562397251412005
+        },
+        {
+          "p": 0.999,
+          "exact_value": 998.8244458415029,
+          "sketch_value": 997.980481837224,
+          "rank_error": 9,
+          "normalized_rank_error": 0.0009,
+          "certified_rank_bound": 17,
+          "relative_value_error": 0.0008449572973435043
+        }
+      ],
+      "prefix_checks": [
+        {
+          "prefix": 1000,
+          "max_normalized_rank_error": 0.004,
+          "retained": 215
+        },
+        {
+          "prefix": 2500,
+          "max_normalized_rank_error": 0.004,
+          "retained": 215
+        },
+        {
+          "prefix": 5000,
+          "max_normalized_rank_error": 0.0038,
+          "retained": 215
+        },
+        {
+          "prefix": 7500,
+          "max_normalized_rank_error": 0.004,
+          "retained": 215
+        },
+        {
+          "prefix": 9000,
+          "max_normalized_rank_error": 0.0038888888888888888,
+          "retained": 215
+        }
+      ]
+    },
+    {
+      "workload": "sorted",
+      "n": 10000,
+      "retained_elements": 928,
+      "theory_leading_term": 2257.5424759098896,
+      "sketch_bytes_estimated": 44608,
+      "exact_bytes": 80000,
+      "sketch_go_alloc_bytes": 6242288,
+      "sketch_go_allocs": 1053,
+      "exact_go_alloc_bytes": 357632,
+      "sketch_insert_ns_per_item": 1775.76,
+      "exact_append_ns_per_item": 0,
+      "exact_sort_ms": 0,
+      "sketch_query_us": 0,
+      "sketch_inserts_per_second": 563139.1629499482,
+      "max_normalized_rank_error": 0.0024,
+      "mean_normalized_rank_error": 0.001321,
+      "merges": 9072,
+      "headline": [
+        {
+          "p": 0.5,
+          "exact_value": 4999,
+          "sketch_value": 5004,
+          "rank_error": 5,
+          "normalized_rank_error": 0.0005,
+          "certified_rank_bound": 19,
+          "relative_value_error": 0.0010002000400080016
+        },
+        {
+          "p": 0.95,
+          "exact_value": 9499,
+          "sketch_value": 9522,
+          "rank_error": 23,
+          "normalized_rank_error": 0.0023,
+          "certified_rank_bound": 23,
+          "relative_value_error": 0.002421307506053269
+        },
+        {
+          "p": 0.99,
+          "exact_value": 9899,
+          "sketch_value": 9923,
+          "rank_error": 24,
+          "normalized_rank_error": 0.0024,
+          "certified_rank_bound": 24,
+          "relative_value_error": 0.002424487321951712
+        },
+        {
+          "p": 0.999,
+          "exact_value": 9989,
+          "sketch_value": 9999,
+          "rank_error": 10,
+          "normalized_rank_error": 0.001,
+          "certified_rank_bound": 38,
+          "relative_value_error": 0.0010011012113324658
+        }
+      ],
+      "prefix_checks": [
+        {
+          "prefix": 1000,
+          "max_normalized_rank_error": 0.003,
+          "retained": 400
+        },
+        {
+          "prefix": 2500,
+          "max_normalized_rank_error": 0.002,
+          "retained": 550
+        },
+        {
+          "prefix": 5000,
+          "max_normalized_rank_error": 0.0022,
+          "retained": 742
+        },
+        {
+          "prefix": 7500,
+          "max_normalized_rank_error": 0.0024,
+          "retained": 850
+        },
+        {
+          "prefix": 9000,
+          "max_normalized_rank_error": 0.0023333333333333335,
+          "retained": 908
+        }
+      ]
+    },
+    {
+      "workload": "reverse_sorted",
+      "n": 10000,
+      "retained_elements": 1117,
+      "theory_leading_term": 2257.5424759098896,
+      "sketch_bytes_estimated": 53680,
+      "exact_bytes": 80000,
+      "sketch_go_alloc_bytes": 7849976,
+      "sketch_go_allocs": 1046,
+      "exact_go_alloc_bytes": 357632,
+      "sketch_insert_ns_per_item": 2368.19,
+      "exact_append_ns_per_item": 0,
+      "exact_sort_ms": 0,
+      "sketch_query_us": 0,
+      "sketch_inserts_per_second": 422263.41636439646,
+      "max_normalized_rank_error": 0.0025,
+      "mean_normalized_rank_error": 0.0012460000000000014,
+      "merges": 8883,
+      "headline": [
+        {
+          "p": 0.5,
+          "exact_value": 5000,
+          "sketch_value": 4978,
+          "rank_error": 22,
+          "normalized_rank_error": 0.0022,
+          "certified_rank_bound": 22,
+          "relative_value_error": 0.0044
+        },
+        {
+          "p": 0.95,
+          "exact_value": 9500,
+          "sketch_value": 9498,
+          "rank_error": 2,
+          "normalized_rank_error": 0.0002,
+          "certified_rank_bound": 2,
+          "relative_value_error": 0.0002105263157894737
+        },
+        {
+          "p": 0.99,
+          "exact_value": 9900,
+          "sketch_value": 9898,
+          "rank_error": 2,
+          "normalized_rank_error": 0.0002,
+          "certified_rank_bound": 2,
+          "relative_value_error": 0.00020202020202020202
+        },
+        {
+          "p": 0.999,
+          "exact_value": 9990,
+          "sketch_value": 10000,
+          "rank_error": 10,
+          "normalized_rank_error": 0.001,
+          "certified_rank_bound": 10,
+          "relative_value_error": 0.001001001001001001
+        }
+      ],
+      "prefix_checks": [
+        {
+          "prefix": 1000,
+          "max_normalized_rank_error": 0.002,
+          "retained": 499
+        },
+        {
+          "prefix": 2500,
+          "max_normalized_rank_error": 0.0024,
+          "retained": 723
+        },
+        {
+          "prefix": 5000,
+          "max_normalized_rank_error": 0.0024,
+          "retained": 924
+        },
+        {
+          "prefix": 7500,
+          "max_normalized_rank_error": 0.002533333333333333,
+          "retained": 1038
+        },
+        {
+          "prefix": 9000,
+          "max_normalized_rank_error": 0.0024444444444444444,
+          "retained": 1087
+        }
+      ]
+    },
+    {
+      "workload": "duplicate_heavy",
+      "n": 10000,
+      "retained_elements": 879,
+      "theory_leading_term": 2257.5424759098896,
+      "sketch_bytes_estimated": 42256,
+      "exact_bytes": 80000,
+      "sketch_go_alloc_bytes": 5955576,
+      "sketch_go_allocs": 1046,
+      "exact_go_alloc_bytes": 357632,
+      "sketch_insert_ns_per_item": 2026.14,
+      "exact_append_ns_per_item": 0,
+      "exact_sort_ms": 0,
+      "sketch_query_us": 15.058,
+      "sketch_inserts_per_second": 493549.31051161326,
+      "max_normalized_rank_error": 0.0049,
+      "mean_normalized_rank_error": 0.000276,
+      "merges": 9121,
+      "headline": [
+        {
+          "p": 0.5,
+          "exact_value": 10,
+          "sketch_value": 10,
+          "rank_error": 0,
+          "normalized_rank_error": 0,
+          "certified_rank_bound": 6,
+          "relative_value_error": 0
+        },
+        {
+          "p": 0.95,
+          "exact_value": 19,
+          "sketch_value": 19,
+          "rank_error": 0,
+          "normalized_rank_error": 0,
+          "certified_rank_bound": 10,
+          "relative_value_error": 0
+        },
+        {
+          "p": 0.99,
+          "exact_value": 19,
+          "sketch_value": 19,
+          "rank_error": 0,
+          "normalized_rank_error": 0,
+          "certified_rank_bound": 23,
+          "relative_value_error": 0
+        },
+        {
+          "p": 0.999,
+          "exact_value": 19,
+          "sketch_value": 19,
+          "rank_error": 0,
+          "normalized_rank_error": 0,
+          "certified_rank_bound": 38,
+          "relative_value_error": 0
+        }
+      ],
+      "prefix_checks": [
+        {
+          "prefix": 1000,
+          "max_normalized_rank_error": 0.004,
+          "retained": 393
+        },
+        {
+          "prefix": 2500,
+          "max_normalized_rank_error": 0.0044,
+          "retained": 559
+        },
+        {
+          "prefix": 5000,
+          "max_normalized_rank_error": 0.0046,
+          "retained": 725
+        },
+        {
+          "prefix": 7500,
+          "max_normalized_rank_error": 0.0048,
+          "retained": 822
+        },
+        {
+          "prefix": 9000,
+          "max_normalized_rank_error": 0.0047777777777777775,
+          "retained": 852
+        }
+      ]
+    },
+    {
+      "workload": "skewed_pareto",
+      "n": 10000,
+      "retained_elements": 215,
+      "theory_leading_term": 2257.5424759098896,
+      "sketch_bytes_estimated": 10384,
+      "exact_bytes": 80000,
+      "sketch_go_alloc_bytes": 2035704,
+      "sketch_go_allocs": 1043,
+      "exact_go_alloc_bytes": 357632,
+      "sketch_insert_ns_per_item": 900.99,
+      "exact_append_ns_per_item": 0,
+      "exact_sort_ms": 0,
+      "sketch_query_us": 0,
+      "sketch_inserts_per_second": 1109890.2318560695,
+      "max_normalized_rank_error": 0.0036,
+      "mean_normalized_rank_error": 0.001548,
+      "merges": 9785,
+      "headline": [
+        {
+          "p": 0.5,
+          "exact_value": 1.5714234494462826,
+          "sketch_value": 1.572581713401254,
+          "rank_error": 5,
+          "normalized_rank_error": 0.0005,
+          "certified_rank_bound": 7,
+          "relative_value_error": 0.0007370794647232493
+        },
+        {
+          "p": 0.95,
+          "exact_value": 7.077815176359951,
+          "sketch_value": 7.195565032072029,
+          "rank_error": 15,
+          "normalized_rank_error": 0.0015,
+          "certified_rank_bound": 15,
+          "relative_value_error": 0.016636469415783124
+        },
+        {
+          "p": 0.99,
+          "exact_value": 22.023989693280058,
+          "sketch_value": 19.612417312814472,
+          "rank_error": 20,
+          "normalized_rank_error": 0.002,
+          "certified_rank_bound": 23,
+          "relative_value_error": 0.10949752583662908
+        },
+        {
+          "p": 0.999,
+          "exact_value": 89.7783401795953,
+          "sketch_value": 62.58950128056477,
+          "rank_error": 9,
+          "normalized_rank_error": 0.0009,
+          "certified_rank_bound": 17,
+          "relative_value_error": 0.3028440807063392
+        }
+      ],
+      "prefix_checks": [
+        {
+          "prefix": 1000,
+          "max_normalized_rank_error": 0.004,
+          "retained": 215
+        },
+        {
+          "prefix": 2500,
+          "max_normalized_rank_error": 0.004,
+          "retained": 215
+        },
+        {
+          "prefix": 5000,
+          "max_normalized_rank_error": 0.0038,
+          "retained": 215
+        },
+        {
+          "prefix": 7500,
+          "max_normalized_rank_error": 0.004,
+          "retained": 215
+        },
+        {
+          "prefix": 9000,
+          "max_normalized_rank_error": 0.0038888888888888888,
+          "retained": 215
+        }
+      ]
+    },
+    {
+      "workload": "longtail_latency",
+      "n": 10000,
+      "retained_elements": 211,
+      "theory_leading_term": 2257.5424759098896,
+      "sketch_bytes_estimated": 10192,
+      "exact_bytes": 80000,
+      "sketch_go_alloc_bytes": 2035720,
+      "sketch_go_allocs": 1044,
+      "exact_go_alloc_bytes": 357632,
+      "sketch_insert_ns_per_item": 767.92,
+      "exact_append_ns_per_item": 0,
+      "exact_sort_ms": 0,
+      "sketch_query_us": 0,
+      "sketch_inserts_per_second": 1302218.9811438692,
+      "max_normalized_rank_error": 0.0038,
+      "mean_normalized_rank_error": 0.0014089999999999999,
+      "merges": 9789,
+      "headline": [
+        {
+          "p": 0.5,
+          "exact_value": 20.286264560923517,
+          "sketch_value": 20.337278959171275,
+          "rank_error": 19,
+          "normalized_rank_error": 0.0019,
+          "certified_rank_bound": 19,
+          "relative_value_error": 0.002514726064749511
+        },
+        {
+          "p": 0.95,
+          "exact_value": 57.563593536166785,
+          "sketch_value": 56.94583063502092,
+          "rank_error": 16,
+          "normalized_rank_error": 0.0016,
+          "certified_rank_bound": 16,
+          "relative_value_error": 0.010731833493990093
+        },
+        {
+          "p": 0.99,
+          "exact_value": 1539.7434657393658,
+          "sketch_value": 1728.170010099146,
+          "rank_error": 19,
+          "normalized_rank_error": 0.0019,
+          "certified_rank_bound": 19,
+          "relative_value_error": 0.12237528429406273
+        },
+        {
+          "p": 0.999,
+          "exact_value": 2838.158524456112,
+          "sketch_value": 2384.435871357439,
+          "rank_error": 20,
+          "normalized_rank_error": 0.002,
+          "certified_rank_bound": 20,
+          "relative_value_error": 0.159865155236747
+        }
+      ],
+      "prefix_checks": [
+        {
+          "prefix": 1000,
+          "max_normalized_rank_error": 0.004,
+          "retained": 205
+        },
+        {
+          "prefix": 2500,
+          "max_normalized_rank_error": 0.004,
+          "retained": 211
+        },
+        {
+          "prefix": 5000,
+          "max_normalized_rank_error": 0.0042,
+          "retained": 211
+        },
+        {
+          "prefix": 7500,
+          "max_normalized_rank_error": 0.0034666666666666665,
+          "retained": 211
+        },
+        {
+          "prefix": 9000,
+          "max_normalized_rank_error": 0.003777777777777778,
+          "retained": 211
+        }
+      ]
+    },
+    {
+      "workload": "uniform",
+      "n": 100000,
+      "retained_elements": 215,
+      "theory_leading_term": 3586.313713864835,
+      "sketch_bytes_estimated": 10384,
+      "exact_bytes": 800000,
+      "sketch_go_alloc_bytes": 3842056,
+      "sketch_go_allocs": 1044,
+      "exact_go_alloc_bytes": 4106600,
+      "sketch_insert_ns_per_item": 649.796,
+      "exact_append_ns_per_item": 16.99,
+      "exact_sort_ms": 7.688,
+      "sketch_query_us": 0,
+      "sketch_inserts_per_second": 1538944.5302833505,
+      "max_normalized_rank_error": 0.00357,
+      "mean_normalized_rank_error": 0.0013807999999999995,
+      "merges": 99785,
+      "headline": [
+        {
+          "p": 0.5,
+          "exact_value": 498.54097611640503,
+          "sketch_value": 496.7152914458719,
+          "rank_error": 195,
+          "normalized_rank_error": 0.00195,
+          "certified_rank_bound": 195,
+          "relative_value_error": 0.0036620553936309534
+        },
+        {
+          "p": 0.95,
+          "exact_value": 950.067496916662,
+          "sketch_value": 951.7123018684712,
+          "rank_error": 164,
+          "normalized_rank_error": 0.00164,
+          "certified_rank_bound": 164,
+          "relative_value_error": 0.0017312506291892133
+        },
+        {
+          "p": 0.99,
+          "exact_value": 990.0558333177055,
+          "sketch_value": 988.4866074658289,
+          "rank_error": 148,
+          "normalized_rank_error": 0.00148,
+          "certified_rank_bound": 151,
+          "relative_value_error": 0.001584987229071779
+        },
+        {
+          "p": 0.999,
+          "exact_value": 998.9756425217543,
+          "sketch_value": 997.980481837224,
+          "rank_error": 111,
+          "normalized_rank_error": 0.00111,
+          "certified_rank_bound": 119,
+          "relative_value_error": 0.0009961811301205457
+        }
+      ],
+      "prefix_checks": [
+        {
+          "prefix": 10000,
+          "max_normalized_rank_error": 0.0036,
+          "retained": 215
+        },
+        {
+          "prefix": 25000,
+          "max_normalized_rank_error": 0.00364,
+          "retained": 215
+        },
+        {
+          "prefix": 50000,
+          "max_normalized_rank_error": 0.00382,
+          "retained": 215
+        },
+        {
+          "prefix": 75000,
+          "max_normalized_rank_error": 0.0035466666666666667,
+          "retained": 215
+        },
+        {
+          "prefix": 90000,
+          "max_normalized_rank_error": 0.003788888888888889,
+          "retained": 215
+        }
+      ]
+    },
+    {
+      "workload": "sorted",
+      "n": 100000,
+      "retained_elements": 1586,
+      "theory_leading_term": 3586.313713864835,
+      "sketch_bytes_estimated": 76192,
+      "exact_bytes": 800000,
+      "sketch_go_alloc_bytes": 13492328,
+      "sketch_go_allocs": 1048,
+      "exact_go_alloc_bytes": 4101504,
+      "sketch_insert_ns_per_item": 3118.933,
+      "exact_append_ns_per_item": 0,
+      "exact_sort_ms": 0,
+      "sketch_query_us": 20.046,
+      "sketch_inserts_per_second": 320622.46928677213,
+      "max_normalized_rank_error": 0.00247,
+      "mean_normalized_rank_error": 0.0012484999999999994,
+      "merges": 98414,
+      "headline": [
+        {
+          "p": 0.5,
+          "exact_value": 49999,
+          "sketch_value": 50046,
+          "rank_error": 47,
+          "normalized_rank_error": 0.00047,
+          "certified_rank_bound": 201,
+          "relative_value_error": 0.0009400188003760075
+        },
+        {
+          "p": 0.95,
+          "exact_value": 94999,
+          "sketch_value": 95228,
+          "rank_error": 229,
+          "normalized_rank_error": 0.00229,
+          "certified_rank_bound": 245,
+          "relative_value_error": 0.00241055169001779
+        },
+        {
+          "p": 0.99,
+          "exact_value": 98999,
+          "sketch_value": 99246,
+          "rank_error": 247,
+          "normalized_rank_error": 0.00247,
+          "certified_rank_bound": 247,
+          "relative_value_error": 0.0024949746967141083
+        },
+        {
+          "p": 0.999,
+          "exact_value": 99899,
+          "sketch_value": 99999,
+          "rank_error": 100,
+          "normalized_rank_error": 0.001,
+          "certified_rank_bound": 398,
+          "relative_value_error": 0.0010010110211313426
+        }
+      ],
+      "prefix_checks": [
+        {
+          "prefix": 10000,
+          "max_normalized_rank_error": 0.0024,
+          "retained": 928
+        },
+        {
+          "prefix": 25000,
+          "max_normalized_rank_error": 0.00244,
+          "retained": 1196
+        },
+        {
+          "prefix": 50000,
+          "max_normalized_rank_error": 0.00246,
+          "retained": 1400
+        },
+        {
+          "prefix": 75000,
+          "max_normalized_rank_error": 0.0024666666666666665,
+          "retained": 1506
+        },
+        {
+          "prefix": 90000,
+          "max_normalized_rank_error": 0.002477777777777778,
+          "retained": 1558
+        }
+      ]
+    },
+    {
+      "workload": "reverse_sorted",
+      "n": 100000,
+      "retained_elements": 1787,
+      "theory_leading_term": 3586.313713864835,
+      "sketch_bytes_estimated": 85840,
+      "exact_bytes": 800000,
+      "sketch_go_alloc_bytes": 15079640,
+      "sketch_go_allocs": 1049,
+      "exact_go_alloc_bytes": 4101376,
+      "sketch_insert_ns_per_item": 4735.681,
+      "exact_append_ns_per_item": 0,
+      "exact_sort_ms": 1.391,
+      "sketch_query_us": 9.998,
+      "sketch_inserts_per_second": 211162.87182350332,
+      "max_normalized_rank_error": 0.0025,
+      "mean_normalized_rank_error": 0.0014526000000000005,
+      "merges": 98213,
+      "headline": [
+        {
+          "p": 0.5,
+          "exact_value": 50000,
+          "sketch_value": 49802,
+          "rank_error": 198,
+          "normalized_rank_error": 0.00198,
+          "certified_rank_bound": 198,
+          "relative_value_error": 0.00396
+        },
+        {
+          "p": 0.95,
+          "exact_value": 95000,
+          "sketch_value": 94802,
+          "rank_error": 198,
+          "normalized_rank_error": 0.00198,
+          "certified_rank_bound": 198,
+          "relative_value_error": 0.0020842105263157895
+        },
+        {
+          "p": 0.99,
+          "exact_value": 99000,
+          "sketch_value": 98802,
+          "rank_error": 198,
+          "normalized_rank_error": 0.00198,
+          "certified_rank_bound": 198,
+          "relative_value_error": 0.002
+        },
+        {
+          "p": 0.999,
+          "exact_value": 99900,
+          "sketch_value": 100000,
+          "rank_error": 100,
+          "normalized_rank_error": 0.001,
+          "certified_rank_bound": 100,
+          "relative_value_error": 0.001001001001001001
+        }
+      ],
+      "prefix_checks": [
+        {
+          "prefix": 10000,
+          "max_normalized_rank_error": 0.0025,
+          "retained": 1117
+        },
+        {
+          "prefix": 25000,
+          "max_normalized_rank_error": 0.00248,
+          "retained": 1388
+        },
+        {
+          "prefix": 50000,
+          "max_normalized_rank_error": 0.00248,
+          "retained": 1588
+        },
+        {
+          "prefix": 75000,
+          "max_normalized_rank_error": 0.00248,
+          "retained": 1713
+        },
+        {
+          "prefix": 90000,
+          "max_normalized_rank_error": 0.0024666666666666665,
+          "retained": 1762
+        }
+      ]
+    },
+    {
+      "workload": "duplicate_heavy",
+      "n": 100000,
+      "retained_elements": 1449,
+      "theory_leading_term": 3586.313713864835,
+      "sketch_bytes_estimated": 69616,
+      "exact_bytes": 800000,
+      "sketch_go_alloc_bytes": 12775528,
+      "sketch_go_allocs": 1048,
+      "exact_go_alloc_bytes": 4101376,
+      "sketch_insert_ns_per_item": 3600.134,
+      "exact_append_ns_per_item": 11.389,
+      "exact_sort_ms": 1.01,
+      "sketch_query_us": 10.03,
+      "sketch_inserts_per_second": 277767.43865645,
+      "max_normalized_rank_error": 0.00056,
+      "mean_normalized_rank_error": 0.0000106,
+      "merges": 98551,
+      "headline": [
+        {
+          "p": 0.5,
+          "exact_value": 9,
+          "sketch_value": 10,
+          "rank_error": 33,
+          "normalized_rank_error": 0.00033,
+          "certified_rank_bound": 33,
+          "relative_value_error": 0.1111111111111111
+        },
+        {
+          "p": 0.95,
+          "exact_value": 19,
+          "sketch_value": 19,
+          "rank_error": 0,
+          "normalized_rank_error": 0,
+          "certified_rank_bound": 131,
+          "relative_value_error": 0
+        },
+        {
+          "p": 0.99,
+          "exact_value": 19,
+          "sketch_value": 19,
+          "rank_error": 0,
+          "normalized_rank_error": 0,
+          "certified_rank_bound": 240,
+          "relative_value_error": 0
+        },
+        {
+          "p": 0.999,
+          "exact_value": 19,
+          "sketch_value": 19,
+          "rank_error": 0,
+          "normalized_rank_error": 0,
+          "certified_rank_bound": 398,
+          "relative_value_error": 0
+        }
+      ],
+      "prefix_checks": [
+        {
+          "prefix": 10000,
+          "max_normalized_rank_error": 0.0049,
+          "retained": 879
+        },
+        {
+          "prefix": 25000,
+          "max_normalized_rank_error": 0.00492,
+          "retained": 1114
+        },
+        {
+          "prefix": 50000,
+          "max_normalized_rank_error": 0.00104,
+          "retained": 1274
+        },
+        {
+          "prefix": 75000,
+          "max_normalized_rank_error": 0.0011733333333333333,
+          "retained": 1363
+        },
+        {
+          "prefix": 90000,
+          "max_normalized_rank_error": 0.0011111111111111111,
+          "retained": 1417
+        }
+      ]
+    },
+    {
+      "workload": "skewed_pareto",
+      "n": 100000,
+      "retained_elements": 215,
+      "theory_leading_term": 3586.313713864835,
+      "sketch_bytes_estimated": 10384,
+      "exact_bytes": 800000,
+      "sketch_go_alloc_bytes": 3842152,
+      "sketch_go_allocs": 1044,
+      "exact_go_alloc_bytes": 4101488,
+      "sketch_insert_ns_per_item": 645.809,
+      "exact_append_ns_per_item": 10.016,
+      "exact_sort_ms": 7.934,
+      "sketch_query_us": 0,
+      "sketch_inserts_per_second": 1548445.4382023169,
+      "max_normalized_rank_error": 0.00357,
+      "mean_normalized_rank_error": 0.0013807999999999995,
+      "merges": 99785,
+      "headline": [
+        {
+          "p": 0.5,
+          "exact_value": 1.5843204671034956,
+          "sketch_value": 1.580486691212585,
+          "rank_error": 195,
+          "normalized_rank_error": 0.00195,
+          "certified_rank_bound": 195,
+          "relative_value_error": 0.0024198234956338324
+        },
+        {
+          "p": 0.95,
+          "exact_value": 7.374701419512925,
+          "sketch_value": 7.54123251274115,
+          "rank_error": 164,
+          "normalized_rank_error": 0.00164,
+          "certified_rank_bound": 164,
+          "relative_value_error": 0.02258140143648337
+        },
+        {
+          "p": 0.99,
+          "exact_value": 21.62491470525886,
+          "sketch_value": 19.612417312814472,
+          "rank_error": 148,
+          "normalized_rank_error": 0.00148,
+          "certified_rank_bound": 151,
+          "relative_value_error": 0.09306383030287645
+        },
+        {
+          "p": 0.999,
+          "exact_value": 98.40843044323817,
+          "sketch_value": 62.58950128056477,
+          "rank_error": 111,
+          "normalized_rank_error": 0.00111,
+          "certified_rank_bound": 119,
+          "relative_value_error": 0.3639823234792237
+        }
+      ],
+      "prefix_checks": [
+        {
+          "prefix": 10000,
+          "max_normalized_rank_error": 0.0036,
+          "retained": 215
+        },
+        {
+          "prefix": 25000,
+          "max_normalized_rank_error": 0.00364,
+          "retained": 215
+        },
+        {
+          "prefix": 50000,
+          "max_normalized_rank_error": 0.00382,
+          "retained": 215
+        },
+        {
+          "prefix": 75000,
+          "max_normalized_rank_error": 0.0035466666666666667,
+          "retained": 215
+        },
+        {
+          "prefix": 90000,
+          "max_normalized_rank_error": 0.003788888888888889,
+          "retained": 215
+        }
+      ]
+    },
+    {
+      "workload": "longtail_latency",
+      "n": 100000,
+      "retained_elements": 211,
+      "theory_leading_term": 3586.313713864835,
+      "sketch_bytes_estimated": 10192,
+      "exact_bytes": 800000,
+      "sketch_go_alloc_bytes": 3842040,
+      "sketch_go_allocs": 1043,
+      "exact_go_alloc_bytes": 4101376,
+      "sketch_insert_ns_per_item": 685.424,
+      "exact_append_ns_per_item": 12.955,
+      "exact_sort_ms": 6.883,
+      "sketch_query_us": 0,
+      "sketch_inserts_per_second": 1458950.9559046663,
+      "max_normalized_rank_error": 0.00384,
+      "mean_normalized_rank_error": 0.0013881999999999998,
+      "merges": 99789,
+      "headline": [
+        {
+          "p": 0.5,
+          "exact_value": 20.276849422934877,
+          "sketch_value": 20.337278959171275,
+          "rank_error": 205,
+          "normalized_rank_error": 0.00205,
+          "certified_rank_bound": 205,
+          "relative_value_error": 0.002980223158734286
+        },
+        {
+          "p": 0.95,
+          "exact_value": 57.37173107588628,
+          "sketch_value": 56.94583063502092,
+          "rank_error": 92,
+          "normalized_rank_error": 0.00092,
+          "certified_rank_bound": 92,
+          "relative_value_error": 0.007423524319006842
+        },
+        {
+          "p": 0.99,
+          "exact_value": 171.65458470438975,
+          "sketch_value": 1022.9736534646916,
+          "rank_error": 26,
+          "normalized_rank_error": 0.00026,
+          "certified_rank_bound": 34,
+          "relative_value_error": 4.959489257023794
+        },
+        {
+          "p": 0.999,
+          "exact_value": 2838.158524456112,
+          "sketch_value": 2384.435871357439,
+          "rank_error": 153,
+          "normalized_rank_error": 0.00153,
+          "certified_rank_bound": 153,
+          "relative_value_error": 0.159865155236747
+        }
+      ],
+      "prefix_checks": [
+        {
+          "prefix": 10000,
+          "max_normalized_rank_error": 0.0038,
+          "retained": 211
+        },
+        {
+          "prefix": 25000,
+          "max_normalized_rank_error": 0.00372,
+          "retained": 211
+        },
+        {
+          "prefix": 50000,
+          "max_normalized_rank_error": 0.0041,
+          "retained": 211
+        },
+        {
+          "prefix": 75000,
+          "max_normalized_rank_error": 0.0031866666666666666,
+          "retained": 211
+        },
+        {
+          "prefix": 90000,
+          "max_normalized_rank_error": 0.0036222222222222224,
+          "retained": 211
+        }
+      ]
+    },
+    {
+      "workload": "uniform",
+      "n": 1000000,
+      "retained_elements": 215,
+      "theory_leading_term": 4915.084951819779,
+      "sketch_bytes_estimated": 10384,
+      "exact_bytes": 8000000,
+      "sketch_go_alloc_bytes": 21848056,
+      "sketch_go_allocs": 1043,
+      "exact_go_alloc_bytes": 41678080,
+      "sketch_insert_ns_per_item": 660.5702,
+      "exact_append_ns_per_item": 6.7895,
+      "exact_sort_ms": 86.499,
+      "sketch_query_us": 0,
+      "sketch_inserts_per_second": 1513843.64598948,
+      "max_normalized_rank_error": 0.003237,
+      "mean_normalized_rank_error": 0.0013377600000000003,
+      "merges": 999785,
+      "headline": [
+        {
+          "p": 0.5,
+          "exact_value": 499.8246550107602,
+          "sketch_value": 496.7152914458719,
+          "rank_error": 3235,
+          "normalized_rank_error": 0.003235,
+          "certified_rank_bound": 3235,
+          "relative_value_error": 0.0062209087401287385
+        },
+        {
+          "p": 0.95,
+          "exact_value": 950.1566732504061,
+          "sketch_value": 951.7123018684712,
+          "rank_error": 1587,
+          "normalized_rank_error": 0.001587,
+          "certified_rank_bound": 1587,
+          "relative_value_error": 0.0016372337971835406
+        },
+        {
+          "p": 0.99,
+          "exact_value": 990.0372036611093,
+          "sketch_value": 988.4866074658289,
+          "rank_error": 1443,
+          "normalized_rank_error": 0.001443,
+          "certified_rank_bound": 1446,
+          "relative_value_error": 0.0015661999261708027
+        },
+        {
+          "p": 0.999,
+          "exact_value": 998.9475337556333,
+          "sketch_value": 997.980481837224,
+          "rank_error": 979,
+          "normalized_rank_error": 0.000979,
+          "certified_rank_bound": 987,
+          "relative_value_error": 0.0009680707802276582
+        }
+      ],
+      "prefix_checks": [
+        {
+          "prefix": 100000,
+          "max_normalized_rank_error": 0.00357,
+          "retained": 215
+        },
+        {
+          "prefix": 250000,
+          "max_normalized_rank_error": 0.003644,
+          "retained": 215
+        },
+        {
+          "prefix": 500000,
+          "max_normalized_rank_error": 0.00344,
+          "retained": 215
+        },
+        {
+          "prefix": 750000,
+          "max_normalized_rank_error": 0.0034933333333333335,
+          "retained": 215
+        },
+        {
+          "prefix": 900000,
+          "max_normalized_rank_error": 0.0034,
+          "retained": 215
+        }
+      ]
+    },
+    {
+      "workload": "sorted",
+      "n": 1000000,
+      "retained_elements": 2244,
+      "theory_leading_term": 4915.084951819779,
+      "sketch_bytes_estimated": 107776,
+      "exact_bytes": 8000000,
+      "sketch_go_alloc_bytes": 37474312,
+      "sketch_go_allocs": 1049,
+      "exact_go_alloc_bytes": 41678080,
+      "sketch_insert_ns_per_item": 4622.3645,
+      "exact_append_ns_per_item": 5.0499,
+      "exact_sort_ms": 0,
+      "sketch_query_us": 0,
+      "sketch_inserts_per_second": 216339.4946460843,
+      "max_normalized_rank_error": 0.002469,
+      "mean_normalized_rank_error": 0.0013336900000000002,
+      "merges": 997756,
+      "headline": [
+        {
+          "p": 0.5,
+          "exact_value": 499999,
+          "sketch_value": 501822,
+          "rank_error": 1823,
+          "normalized_rank_error": 0.001823,
+          "certified_rank_bound": 1823,
+          "relative_value_error": 0.003646007292014584
+        },
+        {
+          "p": 0.95,
+          "exact_value": 949999,
+          "sketch_value": 952416,
+          "rank_error": 2417,
+          "normalized_rank_error": 0.002417,
+          "certified_rank_bound": 2417,
+          "relative_value_error": 0.002544213204434952
+        },
+        {
+          "p": 0.99,
+          "exact_value": 989999,
+          "sketch_value": 992468,
+          "rank_error": 2469,
+          "normalized_rank_error": 0.002469,
+          "certified_rank_bound": 2491,
+          "relative_value_error": 0.0024939419130726396
+        },
+        {
+          "p": 0.999,
+          "exact_value": 998999,
+          "sketch_value": 999999,
+          "rank_error": 1000,
+          "normalized_rank_error": 0.001,
+          "certified_rank_bound": 3998,
+          "relative_value_error": 0.001001002003005008
+        }
+      ],
+      "prefix_checks": [
+        {
+          "prefix": 100000,
+          "max_normalized_rank_error": 0.00247,
+          "retained": 1586
+        },
+        {
+          "prefix": 250000,
+          "max_normalized_rank_error": 0.002484,
+          "retained": 1858
+        },
+        {
+          "prefix": 500000,
+          "max_normalized_rank_error": 0.002486,
+          "retained": 2062
+        },
+        {
+          "prefix": 750000,
+          "max_normalized_rank_error": 0.0024733333333333335,
+          "retained": 2174
+        },
+        {
+          "prefix": 900000,
+          "max_normalized_rank_error": 0.002487777777777778,
+          "retained": 2230
+        }
+      ]
+    },
+    {
+      "workload": "reverse_sorted",
+      "n": 1000000,
+      "retained_elements": 2466,
+      "theory_leading_term": 4915.084951819779,
+      "sketch_bytes_estimated": 118432,
+      "exact_bytes": 8000000,
+      "sketch_go_alloc_bytes": 38856712,
+      "sketch_go_allocs": 1049,
+      "exact_go_alloc_bytes": 41678192,
+      "sketch_insert_ns_per_item": 6891.4652,
+      "exact_append_ns_per_item": 4.0038,
+      "exact_sort_ms": 1.064,
+      "sketch_query_us": 0,
+      "sketch_inserts_per_second": 145107.0231044626,
+      "max_normalized_rank_error": 0.00248,
+      "mean_normalized_rank_error": 0.0014004300000000005,
+      "merges": 997534,
+      "headline": [
+        {
+          "p": 0.5,
+          "exact_value": 500000,
+          "sketch_value": 498594,
+          "rank_error": 1406,
+          "normalized_rank_error": 0.001406,
+          "certified_rank_bound": 1406,
+          "relative_value_error": 0.002812
+        },
+        {
+          "p": 0.95,
+          "exact_value": 950000,
+          "sketch_value": 948802,
+          "rank_error": 1198,
+          "normalized_rank_error": 0.001198,
+          "certified_rank_bound": 1198,
+          "relative_value_error": 0.0012610526315789473
+        },
+        {
+          "p": 0.99,
+          "exact_value": 990000,
+          "sketch_value": 990402,
+          "rank_error": 402,
+          "normalized_rank_error": 0.000402,
+          "certified_rank_bound": 449,
+          "relative_value_error": 0.0004060606060606061
+        },
+        {
+          "p": 0.999,
+          "exact_value": 999000,
+          "sketch_value": 1000000,
+          "rank_error": 1000,
+          "normalized_rank_error": 0.001,
+          "certified_rank_bound": 1000,
+          "relative_value_error": 0.001001001001001001
+        }
+      ],
+      "prefix_checks": [
+        {
+          "prefix": 100000,
+          "max_normalized_rank_error": 0.0025,
+          "retained": 1787
+        },
+        {
+          "prefix": 250000,
+          "max_normalized_rank_error": 0.002496,
+          "retained": 2051
+        },
+        {
+          "prefix": 500000,
+          "max_normalized_rank_error": 0.002482,
+          "retained": 2258
+        },
+        {
+          "prefix": 750000,
+          "max_normalized_rank_error": 0.0024893333333333334,
+          "retained": 2385
+        },
+        {
+          "prefix": 900000,
+          "max_normalized_rank_error": 0.002481111111111111,
+          "retained": 2431
+        }
+      ]
+    },
+    {
+      "workload": "duplicate_heavy",
+      "n": 1000000,
+      "retained_elements": 2024,
+      "theory_leading_term": 4915.084951819779,
+      "sketch_bytes_estimated": 97216,
+      "exact_bytes": 8000000,
+      "sketch_go_alloc_bytes": 35287032,
+      "sketch_go_allocs": 1047,
+      "exact_go_alloc_bytes": 41678080,
+      "sketch_insert_ns_per_item": 5154.1221,
+      "exact_append_ns_per_item": 3.9955,
+      "exact_sort_ms": 18.046,
+      "sketch_query_us": 12.615,
+      "sketch_inserts_per_second": 194019.46259674366,
+      "max_normalized_rank_error": 0.000058,
+      "mean_normalized_rank_error": 5.8e-7,
+      "merges": 997976,
+      "headline": [
+        {
+          "p": 0.5,
+          "exact_value": 10,
+          "sketch_value": 10,
+          "rank_error": 0,
+          "normalized_rank_error": 0,
+          "certified_rank_bound": 237,
+          "relative_value_error": 0
+        },
+        {
+          "p": 0.95,
+          "exact_value": 19,
+          "sketch_value": 19,
+          "rank_error": 0,
+          "normalized_rank_error": 0,
+          "certified_rank_bound": 162,
+          "relative_value_error": 0
+        },
+        {
+          "p": 0.99,
+          "exact_value": 19,
+          "sketch_value": 19,
+          "rank_error": 0,
+          "normalized_rank_error": 0,
+          "certified_rank_bound": 2111,
+          "relative_value_error": 0
+        },
+        {
+          "p": 0.999,
+          "exact_value": 19,
+          "sketch_value": 19,
+          "rank_error": 0,
+          "normalized_rank_error": 0,
+          "certified_rank_bound": 3998,
+          "relative_value_error": 0
+        }
+      ],
+      "prefix_checks": [
+        {
+          "prefix": 100000,
+          "max_normalized_rank_error": 0.00056,
+          "retained": 1449
+        },
+        {
+          "prefix": 250000,
+          "max_normalized_rank_error": 0.00026,
+          "retained": 1666
+        },
+        {
+          "prefix": 500000,
+          "max_normalized_rank_error": 0.000266,
+          "retained": 1845
+        },
+        {
+          "prefix": 750000,
+          "max_normalized_rank_error": 0.000224,
+          "retained": 1945
+        },
+        {
+          "prefix": 900000,
+          "max_normalized_rank_error": 0.00010777777777777778,
+          "retained": 1992
+        }
+      ]
+    },
+    {
+      "workload": "skewed_pareto",
+      "n": 1000000,
+      "retained_elements": 215,
+      "theory_leading_term": 4915.084951819779,
+      "sketch_bytes_estimated": 10384,
+      "exact_bytes": 8000000,
+      "sketch_go_alloc_bytes": 21848056,
+      "sketch_go_allocs": 1043,
+      "exact_go_alloc_bytes": 41678080,
+      "sketch_insert_ns_per_item": 655.1641,
+      "exact_append_ns_per_item": 3.2349,
+      "exact_sort_ms": 85.697,
+      "sketch_query_us": 0,
+      "sketch_inserts_per_second": 1526335.157863503,
+      "max_normalized_rank_error": 0.003237,
+      "mean_normalized_rank_error": 0.0013377600000000003,
+      "merges": 999785,
+      "headline": [
+        {
+          "p": 0.5,
+          "exact_value": 1.5870300366317187,
+          "sketch_value": 1.580486691212585,
+          "rank_error": 3235,
+          "normalized_rank_error": 0.003235,
+          "certified_rank_bound": 3235,
+          "relative_value_error": 0.004123012966421967
+        },
+        {
+          "p": 0.95,
+          "exact_value": 7.383495012425933,
+          "sketch_value": 7.54123251274115,
+          "rank_error": 1587,
+          "normalized_rank_error": 0.001587,
+          "certified_rank_bound": 1587,
+          "relative_value_error": 0.021363527712791174
+        },
+        {
+          "p": 0.99,
+          "exact_value": 21.59794835431774,
+          "sketch_value": 19.612417312814472,
+          "rank_error": 1443,
+          "normalized_rank_error": 0.001443,
+          "certified_rank_bound": 1446,
+          "relative_value_error": 0.09193146538413367
+        },
+        {
+          "p": 0.999,
+          "exact_value": 96.64837347802982,
+          "sketch_value": 62.58950128056477,
+          "rank_error": 979,
+          "normalized_rank_error": 0.000979,
+          "certified_rank_bound": 987,
+          "relative_value_error": 0.3523998487693882
+        }
+      ],
+      "prefix_checks": [
+        {
+          "prefix": 100000,
+          "max_normalized_rank_error": 0.00357,
+          "retained": 215
+        },
+        {
+          "prefix": 250000,
+          "max_normalized_rank_error": 0.003644,
+          "retained": 215
+        },
+        {
+          "prefix": 500000,
+          "max_normalized_rank_error": 0.00344,
+          "retained": 215
+        },
+        {
+          "prefix": 750000,
+          "max_normalized_rank_error": 0.0034933333333333335,
+          "retained": 215
+        },
+        {
+          "prefix": 900000,
+          "max_normalized_rank_error": 0.0034,
+          "retained": 215
+        }
+      ]
+    },
+    {
+      "workload": "longtail_latency",
+      "n": 1000000,
+      "retained_elements": 211,
+      "theory_leading_term": 4915.084951819779,
+      "sketch_bytes_estimated": 10192,
+      "exact_bytes": 8000000,
+      "sketch_go_alloc_bytes": 21848056,
+      "sketch_go_allocs": 1043,
+      "exact_go_alloc_bytes": 41678080,
+      "sketch_insert_ns_per_item": 618.4413,
+      "exact_append_ns_per_item": 4.5099,
+      "exact_sort_ms": 84.248,
+      "sketch_query_us": 0,
+      "sketch_inserts_per_second": 1616968.3363643405,
+      "max_normalized_rank_error": 0.003546,
+      "mean_normalized_rank_error": 0.0013302199999999998,
+      "merges": 999789,
+      "headline": [
+        {
+          "p": 0.5,
+          "exact_value": 20.231009551779493,
+          "sketch_value": 20.15018432008616,
+          "rank_error": 2639,
+          "normalized_rank_error": 0.002639,
+          "certified_rank_bound": 2642,
+          "relative_value_error": 0.003995116085851618
+        },
+        {
+          "p": 0.95,
+          "exact_value": 57.233311445036676,
+          "sketch_value": 56.94583063502092,
+          "rank_error": 717,
+          "normalized_rank_error": 0.000717,
+          "certified_rank_bound": 717,
+          "relative_value_error": 0.005022963074429771
+        },
+        {
+          "p": 0.99,
+          "exact_value": 305.6191832611945,
+          "sketch_value": 1022.9736534646916,
+          "rank_error": 127,
+          "normalized_rank_error": 0.000127,
+          "certified_rank_bound": 135,
+          "relative_value_error": 2.347216763518463
+        },
+        {
+          "p": 0.999,
+          "exact_value": 2917.462976141643,
+          "sketch_value": 2384.435871357439,
+          "rank_error": 1748,
+          "normalized_rank_error": 0.001748,
+          "certified_rank_bound": 1748,
+          "relative_value_error": 0.18270226876679507
+        }
+      ],
+      "prefix_checks": [
+        {
+          "prefix": 100000,
+          "max_normalized_rank_error": 0.00384,
+          "retained": 211
+        },
+        {
+          "prefix": 250000,
+          "max_normalized_rank_error": 0.003512,
+          "retained": 211
+        },
+        {
+          "prefix": 500000,
+          "max_normalized_rank_error": 0.004032,
+          "retained": 211
+        },
+        {
+          "prefix": 750000,
+          "max_normalized_rank_error": 0.0035293333333333335,
+          "retained": 211
+        },
+        {
+          "prefix": 900000,
+          "max_normalized_rank_error": 0.0035833333333333333,
+          "retained": 211
+        }
+      ]
+    }
+  ]
+}
