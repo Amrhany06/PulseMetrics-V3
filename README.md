@@ -12,11 +12,17 @@ All backend logic is Go with the standard library only (`go.mod` has no
 dependencies). Python is used only for the GUI, which is a replaceable API
 client: the daemon runs without it.
 
-## Start here
-
-Use the folder containing `go.mod` as the working directory. This distribution contains source, curated benchmarks and documentation. Build the binaries locally. The daemon creates a new data directory. Keep it between restarts when demonstrating persistence.
+## Screenshots
 
 ![Live dashboard](docs/screenshots/overview-1440x900.png)
+
+| Explore Metrics | Metric History |
+|---|---|
+| ![Explore Metrics](docs/screenshots/explorer-1440x900.png) | ![Metric History](docs/screenshots/time_machine-1440x900.png) |
+
+## Getting started
+
+Run all commands from the folder that contains `go.mod`. The daemon creates a `data/` directory on first run. Keep it between restarts to see that history persists.
 
 ### Windows PowerShell
 
@@ -134,10 +140,14 @@ ui/                                                 Streamlit (presentation only
 docs/  benchmarks/
 ```
 
-## Evidence and attribution
+## Project notes
 
-The audit, stage log and research reports describe earlier development runs. See the separate Verification_Report.md for this submission. The supplied project included the following disclosure. This edition adds presentation, packaging and educational work.
+The audit, stage log and benchmark reports record earlier development runs, with the environment each one used.
 
-This code was generated with an AI assistant (Claude) from the team's plan
-(Rev 2.0). The team must review, understand and be able to explain every
-file before submission (plan section 9), and should record that honestly.
+## AI assistance
+
+This code was generated with an AI assistant (Claude) from the team's project plan (Rev 2.0). The team is responsible for reviewing, understanding and being able to explain every file.
+
+## License
+
+Released under the [MIT License](LICENSE).
