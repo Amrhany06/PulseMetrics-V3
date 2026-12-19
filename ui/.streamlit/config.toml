@@ -1,0 +1,19 @@
+# PulseMetrics presentation theme
+[theme]
+base = "light"
+primaryColor = "#205BC8"
+backgroundColor = "#F5F8FC"
+secondaryBackgroundColor = "#E8F0F9"
+textColor = "#102743"
+font = "sans serif"
+
+[client]
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false
+
+[server]
+headless = true
+address = "127.0.0.1"
+port = 8501
