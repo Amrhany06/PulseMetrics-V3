@@ -7,8 +7,8 @@
 //	sender --UDP--> Receiver --chan Observation (bounded)--> engine (Stage 2)
 //
 // Ownership and lifetime:
-//   - The Receiver is the only goroutine that sends on the output channel,
-//     and it closes that channel when Run returns. The engine therefore
+//   - The Receiver and optional monitor both send on the output channel.
+//     The Receiver closes it after the monitor stops. The engine therefore
 //     knows "channel closed" means "no more input, drain and seal".
 //   - All counters are atomic, so the HTTP health handler can read Stats()
 //     from another goroutine while Run is updating them.
@@ -90,13 +90,16 @@ type Receiver struct {
 // observations will be offered to out, which must be a buffered channel:
 // its capacity is the bounded input queue of plan section 2.
 func Listen(addr string, out chan<- protocol.Observation) (*Receiver, error) {
+	// BOUND — Reject nil and unbuffered output channels at startup.
 	if cap(out) == 0 {
 		return nil, errors.New("receiver: output channel must be buffered (it is the bounded queue)")
 	}
+	// BIND — Ask the OS for a UDP socket at this local address.
 	conn, err := net.ListenPacket("udp", addr)
 	if err != nil {
 		return nil, fmt.Errorf("receiver: listen on %s: %w", addr, err)
 	}
+	// WIRING — Keep the socket and send-only channel together.
 	return &Receiver{conn: conn, out: out}, nil
 }
 
@@ -116,32 +119,41 @@ func (r *Receiver) Run(ctx context.Context) error {
 	// always exits, even if ctx is never cancelled.
 	stopped := make(chan struct{})
 	defer close(stopped)
+	// HELPER — Wait for cancellation without blocking the packet reader.
 	go func() {
 		select {
+		// CANCEL — Closing the socket makes ReadFrom return.
 		case <-ctx.Done():
 			// Unblocks ReadFrom, which then returns net.ErrClosed.
 			_ = r.conn.Close() // a second Close (below) returns an error we do not need
+		// EXIT — If Run finished first, the helper has no more work to do.
 		case <-stopped:
 		}
 	}()
 	defer r.conn.Close()
 
-	// Closing out is the receiver's job because it is the only sender.
-	// A channel must be closed by its sender, never by a receiver.
+	// The receiver owns closure. The daemon stops the monitor first.
+	// Wait for other producers before closing to avoid a send on a closed channel.
 	defer close(r.out)
 
+	// REUSE — Allocate one read buffer outside the packet loop.
 	buf := make([]byte, readBufferBytes)
 	for {
+		// BLOCK — Wait for one packet. The sender address is deliberately ignored.
 		n, _, err := r.conn.ReadFrom(buf)
 		if err != nil {
+			// SHUTDOWN — A deliberately closed socket is a normal exit.
 			if errors.Is(err, net.ErrClosed) {
 				return nil // normal shutdown
 			}
 			// Transient errors must not stop collection. Count and continue.
+			// RETRY — Count the read failure and listen for the next packet.
 			r.readErrors.Add(1)
 			continue
 		}
+		// RECEIVED — A packet counts even if all its lines are invalid.
 		r.datagrams.Add(1)
+		// LENGTH — Pass only the bytes just received, excluding stale buffer data.
 		r.handleDatagram(buf[:n])
 	}
 }
@@ -150,23 +162,29 @@ func (r *Receiver) Run(ctx context.Context) error {
 // the queue. ParseDatagram copies names out of buf, so buf can be reused
 // for the next read as soon as this returns.
 func (r *Receiver) handleDatagram(payload []byte) {
+	// VALIDATE — Split good observations from rejected lines or packets.
 	accepted, rejected := protocol.ParseDatagram(payload)
 
 	for _, rej := range rejected {
+		// ATOMIC — Increment the counter for this specific reason.
 		r.rejections[rej.Reason].Add(1)
 	}
 
 	for _, obs := range accepted {
+		// PARSED — Count each valid line before attempting the send.
 		r.parsed.Add(1)
 
 		// Non-blocking send: if the engine is behind and the queue is full,
 		// drop this observation and count it. Blocking here would stop us
 		// reading the socket, and the kernel would then drop datagrams
 		// silently, where nobody can count them.
+		// OVERLOAD — Never wait for space in a full observation queue.
 		select {
 		case r.out <- obs:
+			// QUEUED — This send succeeded, even if processing has not started yet.
 			r.queued.Add(1)
 		default:
+			// DROP — Discard just this observation and keep reading.
 			r.drops.Add(1)
 		}
 	}
@@ -177,6 +195,7 @@ func (r *Receiver) handleDatagram(payload []byte) {
 // exact, but they are read one after another, so a snapshot taken during
 // heavy traffic may be a few observations apart between fields.
 func (r *Receiver) Stats() Stats {
+	// SNAPSHOT — Each Load is atomic. Separate counters can change between loads.
 	s := Stats{
 		DatagramsReceived:  r.datagrams.Load(),
 		ObservationsParsed: r.parsed.Load(),
@@ -186,6 +205,7 @@ func (r *Receiver) Stats() Stats {
 		Rejections:         make(map[string]uint64, protocol.NumReasons),
 	}
 	for i := range r.rejections {
+		// REASONS — Copy individual values and sum them for the health response.
 		v := r.rejections[i].Load()
 		s.Rejections[protocol.Reason(i).String()] = v
 		s.RejectedTotal += v

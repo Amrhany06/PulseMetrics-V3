@@ -23,21 +23,26 @@ const waitTimeout = 3 * time.Second
 // cancels it and checks Run returned nil. It returns the receiver and the
 // queue the test reads from.
 func startReceiver(t *testing.T, queueCap int) (*Receiver, chan protocol.Observation) {
+	// TEST — Attribute failures to the test that called this helper.
 	t.Helper()
+	// COVERAGE — Short mode omits this longer check.
 	if testing.Short() {
 		t.Skip("live UDP test skipped in -short mode")
 	}
 
 	queue := make(chan protocol.Observation, queueCap)
+	// ISOLATION — Port zero lets the OS choose a free loopback port.
 	r, err := Listen("127.0.0.1:0", queue)
 	if err != nil {
 		t.Fatalf("listen: %v", err)
 	}
 
+	// CONTROL — Cancel the receiver without relying on a process-wide signal.
 	ctx, cancel := context.WithCancel(context.Background())
 	done := make(chan error, 1)
 	go func() { done <- r.Run(ctx) }()
 
+	// CLEANUP — Enforce a bounded wait for the goroutine to return.
 	t.Cleanup(func() {
 		cancel()
 		select {
@@ -55,6 +60,7 @@ func startReceiver(t *testing.T, queueCap int) (*Receiver, chan protocol.Observa
 // waitFor polls cond until it is true or the timeout expires. UDP delivery
 // on loopback is fast but asynchronous, so counters need a moment.
 func waitFor(t *testing.T, what string, cond func() bool) {
+	// TEST — Attribute failures to the test that called this helper.
 	t.Helper()
 	deadline := time.Now().Add(waitTimeout)
 	for !cond() {
@@ -71,9 +77,11 @@ func TestClientToReceiver(t *testing.T) {
 	r, queue := startReceiver(t, 64)
 
 	c, err := client.Dial(r.Addr().String())
+	// FAIL — Stop this test before using a failed setup result.
 	if err != nil {
 		t.Fatal(err)
 	}
+	// CLEANUP — Close c even when a later operation returns an error.
 	defer c.Close()
 
 	want := []protocol.Observation{
@@ -118,9 +126,11 @@ func TestClientSplitsDatagrams(t *testing.T) {
 	r, queue := startReceiver(t, 1024)
 
 	c, err := client.Dial(r.Addr().String())
+	// FAIL — Stop this test before using a failed setup result.
 	if err != nil {
 		t.Fatal(err)
 	}
+	// CLEANUP — Close c even when a later operation returns an error.
 	defer c.Close()
 
 	// Each line is ~"metric.with.a.longish.name:1|c" (31 bytes + newline), so
@@ -155,9 +165,11 @@ func TestRejectionsAreCounted(t *testing.T) {
 	r, queue := startReceiver(t, 16)
 
 	conn, err := net.Dial("udp", r.Addr().String())
+	// FAIL — Stop this test before using a failed setup result.
 	if err != nil {
 		t.Fatal(err)
 	}
+	// CLEANUP — Close conn even when a later operation returns an error.
 	defer conn.Close()
 
 	payloads := []string{
@@ -195,11 +207,14 @@ func TestQueueFullDropsAndCounts(t *testing.T) {
 	r, queue := startReceiver(t, 2) // nobody reads this queue during the test
 
 	conn, err := net.Dial("udp", r.Addr().String())
+	// FAIL — Stop this test before using a failed setup result.
 	if err != nil {
 		t.Fatal(err)
 	}
+	// CLEANUP — Close conn even when a later operation returns an error.
 	defer conn.Close()
 
+	// OVERLOAD — Five valid lines compete for two slots with no consumer.
 	if _, err := conn.Write([]byte("a:1|c\nb:1|c\nc:1|c\nd:1|c\ne:1|c")); err != nil {
 		t.Fatal(err)
 	}
@@ -211,6 +226,7 @@ func TestQueueFullDropsAndCounts(t *testing.T) {
 	}
 	waitFor(t, "sixth parsed", func() bool { return r.Stats().ObservationsParsed == 6 })
 
+	// TOTAL — Six valid arrivals leave two queued and four dropped.
 	s := r.Stats()
 	if s.ObservationsQueued != 2 || s.QueueDrops != 4 {
 		t.Errorf("queued=%d drops=%d, want 2 and 4", s.ObservationsQueued, s.QueueDrops)
@@ -226,11 +242,13 @@ func TestQueueFullDropsAndCounts(t *testing.T) {
 // TestShutdownClosesQueue: cancelling the context makes Run return and
 // close the queue, after which the engine can drain what is left.
 func TestShutdownClosesQueue(t *testing.T) {
+	// COVERAGE — Short mode omits this longer check.
 	if testing.Short() {
 		t.Skip("live UDP test skipped in -short mode")
 	}
 	queue := make(chan protocol.Observation, 4)
 	r, err := Listen("127.0.0.1:0", queue)
+	// FAIL — Stop this test before using a failed setup result.
 	if err != nil {
 		t.Fatal(err)
 	}
